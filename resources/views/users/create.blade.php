@@ -102,7 +102,7 @@
     <nav>
         <a href="{{ route('accueil') }}">Accueil</a>
         <a href="{{ route('users') }}">Utilisateurs</a>
-        <a href="{{ route('deconnexion.post') }}">Déconnexion</a>
+        <a href="{{ route('deconnexion') }}">Déconnexion</a>
     </nav>
 </header>
 

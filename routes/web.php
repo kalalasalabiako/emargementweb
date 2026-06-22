@@ -14,76 +14,63 @@ use App\Http\Controllers\Api\ClassesController;
 |--------------------------------------------------------------------------
 | PAGE MOBILE
 |--------------------------------------------------------------------------
-|
-| Permet de télécharger l'application mobile
-|
 */
 Route::get('/mobile', function () {
     return view('mobile');
 })->name('mobile');
 
+/*
+|--------------------------------------------------------------------------
+| PAGE D'ACCUEIL
+|--------------------------------------------------------------------------
+*/
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('accueil');
+    }
+
+    return redirect()->route('connexion');
+});
 
 /*
 |--------------------------------------------------------------------------
 | PAGE DE CONNEXION
 |--------------------------------------------------------------------------
-|
-| Si l'utilisateur est déjà connecté,
-| il est redirigé vers l'accueil.
-|
 */
-Route::get('/', function () {
-
+Route::get('/connexion', function () {
     if (Auth::check()) {
         return redirect()->route('accueil');
     }
 
     return view('connexion');
-
 })->name('connexion');
-
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE /CONNEXION
+| ALIAS LOGIN POUR LARAVEL AUTH
 |--------------------------------------------------------------------------
-|
-| Affichage du formulaire de connexion.
-|
 */
-Route::get('/connexion', function () {
-
-    if (Auth::check()) {
-        return redirect()->route('accueil');
-    }
-
-    return view('connexion');
-
-});
-
+Route::get('/login', function () {
+    return redirect()->route('connexion');
+})->name('login');
 
 /*
 |--------------------------------------------------------------------------
 | AUTHENTIFICATION
 |--------------------------------------------------------------------------
-|
-| Connexion, déconnexion et récupération
-| de l'utilisateur connecté.
-|
 */
 Route::post('/connexion', [AuthController::class, 'connexion'])
     ->name('connexion.post');
 
 Route::get('/deconnexion', [AuthController::class, 'deconnexion'])
-    ->name('deconnexion.post');
+    ->name('deconnexion');
 
 Route::get('/me', [AuthController::class, 'me'])
     ->name('me');
 
-
 /*
 |--------------------------------------------------------------------------
-| DOUBLE AUTHENTIFICATION (2FA)
+| DOUBLE AUTHENTIFICATION
 |--------------------------------------------------------------------------
 */
 Route::get('/2fa', function () {
@@ -93,73 +80,42 @@ Route::get('/2fa', function () {
 Route::post('/2fa', [AuthController::class, 'verify2FA'])
     ->name('2fa.verify');
 
-
 /*
 |--------------------------------------------------------------------------
-| ROUTES ACCESSIBLES A TOUS LES UTILISATEURS CONNECTES
+| ROUTES UTILISATEURS CONNECTÉS
 |--------------------------------------------------------------------------
-|
-| Admin
-| Formateur
-| Apprenant
-|
 */
 Route::middleware(['auth'])->group(function () {
-
-    /*
-    |--------------------------------------------------------------------------
-    | ACCUEIL
-    |--------------------------------------------------------------------------
-    */
     Route::get('/accueil', [AccueilController::class, 'getSeances'])
         ->name('accueil');
-
 });
-
 
 /*
 |--------------------------------------------------------------------------
-| ROUTES RESERVEES AUX ADMINISTRATEURS
+| ROUTES ADMIN
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'isAdmin'])->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD ADMIN
-    |--------------------------------------------------------------------------
-    */
     Route::get('/admin', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | GESTION DES SEANCES DEPUIS L'ACCUEIL
-    |--------------------------------------------------------------------------
-    */
     Route::get('/accueil/create', [AccueilController::class, 'create'])
         ->name('accueil.create');
 
-    Route::post('/seances', [AccueilController::class, 'store'])
+    Route::post('/accueil/seances', [AccueilController::class, 'store'])
         ->name('accueil.store');
 
-    Route::get('/seances/{id}/edit', [AccueilController::class, 'edit'])
+    Route::get('/accueil/seances/{id}/edit', [AccueilController::class, 'edit'])
         ->name('accueil.edit');
 
-    Route::put('/seances/{id}', [AccueilController::class, 'update'])
+    Route::put('/accueil/seances/{id}', [AccueilController::class, 'update'])
         ->name('accueil.update');
 
-    Route::delete('/seances/{id}', [AccueilController::class, 'destroy'])
+    Route::delete('/accueil/seances/{id}', [AccueilController::class, 'destroy'])
         ->name('accueil.destroy');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | CRUD UTILISATEURS
-    |--------------------------------------------------------------------------
-    */
     Route::get('/users', [UserController::class, 'index'])
         ->name('users');
 
@@ -178,12 +134,6 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
     Route::delete('/users/{id}', [UserController::class, 'destroy'])
         ->name('users.destroy');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | CRUD SEANCES
-    |--------------------------------------------------------------------------
-    */
     Route::get('/seances', [SeancesController::class, 'index'])
         ->name('seances');
 
@@ -205,12 +155,6 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
     Route::delete('/seances/{id}', [SeancesController::class, 'destroy'])
         ->name('seances.destroy');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | CRUD CLASSES
-    |--------------------------------------------------------------------------
-    */
     Route::get('/classes', [ClassesController::class, 'index'])
         ->name('classes');
 

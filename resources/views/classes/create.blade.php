@@ -144,7 +144,7 @@ input{
         <a href="{{ route('admin.dashboard') }}">Accueil</a>
         <a href="{{ route('classes') }}">Classes</a>
         <a href="{{ route('users') }}">Utilisateurs</a>
-        <a href="{{ route('deconnexion.post') }}">Déconnexion</a>
+        <a href="{{ route('deconnexion') }}">Déconnexion</a>
     </div>
 
 </div>

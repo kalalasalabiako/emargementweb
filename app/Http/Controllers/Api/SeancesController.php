@@ -10,12 +10,16 @@ use Illuminate\Http\Request;
 
 class SeancesController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $seances = Seances::with(['user', 'classe'])
             ->orderBy('date')
             ->orderBy('heure_debut')
             ->get();
+
+        if ($request->is('api/*')) {
+            return response()->json($seances);
+        }
 
         return view('seances', compact('seances'));
     }
@@ -26,8 +30,7 @@ class SeancesController extends Controller
             ->orderBy('name')
             ->get();
 
-        $classes = Classes::orderBy('name')
-            ->get();
+        $classes = Classes::orderBy('name')->get();
 
         return view('seances.create', compact('formateurs', 'classes'));
     }
@@ -41,34 +44,40 @@ class SeancesController extends Controller
             'heure_fin' => 'required|date_format:H:i|after:heure_debut',
             'user_id' => 'required|exists:users,id',
             'classe_id' => 'required|exists:classes,id',
+            'valide' => 'nullable|boolean',
         ]);
 
-        Seances::create($validated);
+        $seance = Seances::create($validated);
+
+        if ($request->is('api/*')) {
+            return response()->json($seance, 201);
+        }
 
         return redirect()
             ->route('seances')
             ->with('success', 'Séance créée avec succès.');
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $seance = Seances::with(['user', 'classe'])
-            ->findOrFail($id);
+        $seance = Seances::with(['user', 'classe'])->findOrFail($id);
+
+        if ($request->is('api/*')) {
+            return response()->json($seance);
+        }
 
         return view('seances.show', compact('seance'));
     }
 
     public function edit($id)
     {
-        $seance = Seances::with(['user', 'classe'])
-            ->findOrFail($id);
+        $seance = Seances::with(['user', 'classe'])->findOrFail($id);
 
         $formateurs = User::whereIn('role', ['enseignant', 'formateur'])
             ->orderBy('name')
             ->get();
 
-        $classes = Classes::orderBy('name')
-            ->get();
+        $classes = Classes::orderBy('name')->get();
 
         return view('seances.edit', compact('seance', 'formateurs', 'classes'));
     }
@@ -89,15 +98,25 @@ class SeancesController extends Controller
 
         $seance->update($validated);
 
+        if ($request->is('api/*')) {
+            return response()->json($seance);
+        }
+
         return redirect()
             ->route('seances')
             ->with('success', 'Séance modifiée avec succès.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $seance = Seances::findOrFail($id);
         $seance->delete();
+
+        if ($request->is('api/*')) {
+            return response()->json([
+                'message' => 'Séance supprimée avec succès.'
+            ]);
+        }
 
         return redirect()
             ->route('seances')

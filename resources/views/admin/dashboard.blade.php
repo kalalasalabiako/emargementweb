@@ -11,7 +11,7 @@
             <div class="hero-top">
                 <span class="pill">Admin</span>
 
-                <a href="{{ route('deconnexion.post') }}" class="logout-pill">
+                <a href="{{ route('deconnexion') }}" class="logout-pill">
                     Déconnexion
                 </a>
             </div>

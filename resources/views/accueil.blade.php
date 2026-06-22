@@ -168,7 +168,7 @@
             <p>Bienvenue sur le tableau de bord administrateur.</p>
         </div>
 
-        <a href="{{ route('deconnexion.post') }}" class="logout-btn">
+        <a href="{{ route('deconnexion') }}" class="logout-btn">
             <i class="bi bi-box-arrow-right"></i> Déconnexion
         </a>
     </div>

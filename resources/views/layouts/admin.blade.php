@@ -95,7 +95,7 @@
 
         <hr>
 
-        <a href="{{ route('deconnexion.post') }}">🚪 Déconnexion</a>
+        <a href="{{ route('deconnexion') }}">🚪 Déconnexion</a>
 
     </div>
 
